@@ -67,21 +67,25 @@ struct PebblesView: View {
                     .padding()
                 } else {
                     List(pebbles) { pebble in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(pebble.text)
-                                .font(.headline)
+                        NavigationLink {
+                            PebbleDetailView(pebble: pebble)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(pebble.text)
+                                    .font(.headline)
 
-                            HStack {
-                                Text(pebble.context.rawValue)
+                                HStack {
+                                    Text(pebble.context.rawValue)
 
-                                Text("•")
+                                    Text("•")
 
-                                Text(pebble.currentBelief.rawValue)
+                                    Text(pebble.currentBelief.rawValue)
+                                }
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
                             }
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .padding(.vertical, 4)
                         }
-                        .padding(.vertical, 4)
                     }
                 }
             }
