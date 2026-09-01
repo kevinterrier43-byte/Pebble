@@ -45,10 +45,14 @@ struct PebblesView: View {
 
     @State private var showingCreatePebble = false
 
+    private var activePebbles: [Pebble] {
+        pebbles.filter { $0.status == .active }
+    }
+
     var body: some View {
         NavigationStack {
             Group {
-                if pebbles.isEmpty {
+                if activePebbles.isEmpty {
                     VStack(spacing: 16) {
                         Text("Your Pebbles")
                             .font(.title)
@@ -60,17 +64,23 @@ struct PebblesView: View {
                         Button {
                             showingCreatePebble = true
                         } label: {
-                            Label("Create your first Pebble", systemImage: "plus")
+                            Label(
+                                "Create your first Pebble",
+                                systemImage: "plus"
+                            )
                         }
                         .buttonStyle(.borderedProminent)
                     }
                     .padding()
                 } else {
-                    List(pebbles) { pebble in
+                    List(activePebbles) { pebble in
                         NavigationLink {
                             PebbleDetailView(pebble: pebble)
                         } label: {
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(
+                                alignment: .leading,
+                                spacing: 6
+                            ) {
                                 Text(pebble.text)
                                     .font(.headline)
 
@@ -79,7 +89,9 @@ struct PebblesView: View {
 
                                     Text("•")
 
-                                    Text(pebble.currentBelief.rawValue)
+                                    Text(
+                                        pebble.currentBelief.rawValue
+                                    )
                                 }
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -108,17 +120,65 @@ struct PebblesView: View {
 }
 
 struct FoundationView: View {
+    @Query private var pebbles: [Pebble]
+
+    private var believedPebbles: [Pebble] {
+        pebbles
+            .filter { $0.status == .believed }
+            .sorted {
+                ($0.believedAt ?? .distantPast) >
+                ($1.believedAt ?? .distantPast)
+            }
+    }
+
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Text("Your Foundation")
-                    .font(.title)
-                    .fontWeight(.semibold)
+            Group {
+                if believedPebbles.isEmpty {
+                    VStack(spacing: 16) {
+                        Image(systemName: "sparkles")
+                            .font(.largeTitle)
 
-                Text("Beliefs you've made your own will live here.")
-                    .foregroundStyle(.secondary)
+                        Text("Your Foundation")
+                            .font(.title)
+                            .fontWeight(.semibold)
+
+                        Text(
+                            "Beliefs you've made your own will live here."
+                        )
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    }
+                    .padding()
+                } else {
+                    List(believedPebbles) { pebble in
+                        NavigationLink {
+                            PebbleDetailView(pebble: pebble)
+                        } label: {
+                            VStack(
+                                alignment: .leading,
+                                spacing: 6
+                            ) {
+                                Text(pebble.text)
+                                    .font(.headline)
+
+                                if let believedAt = pebble.believedAt {
+                                    Text(
+                                        "Believed " +
+                                        believedAt.formatted(
+                                            date: .abbreviated,
+                                            time: .omitted
+                                        )
+                                    )
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                }
             }
-            .padding()
             .navigationTitle("I Believe")
         }
     }

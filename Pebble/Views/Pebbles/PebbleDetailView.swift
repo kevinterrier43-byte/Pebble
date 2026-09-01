@@ -2,9 +2,14 @@ import SwiftUI
 import SwiftData
 
 struct PebbleDetailView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+
     let pebble: Pebble
 
     @State private var showingReinforcement = false
+    @State private var showingBelieveConfirmation = false
+    @State private var showingGraduationMessage = false
 
     var body: some View {
         ScrollView {
@@ -40,19 +45,57 @@ struct PebbleDetailView: View {
                         title: "Reinforced",
                         value: reinforcementText
                     )
+
+                    if
+                        pebble.status == .believed,
+                        let believedAt = pebble.believedAt
+                    {
+                        detailRow(
+                            title: "Believed",
+                            value: believedAt.formatted(
+                                date: .abbreviated,
+                                time: .omitted
+                            )
+                        )
+                    }
                 }
 
                 Spacer(minLength: 20)
 
-                Button {
-                    showingReinforcement = true
-                } label: {
-                    Text("Reinforce")
+                if pebble.status == .active {
+                    Button {
+                        showingReinforcement = true
+                    } label: {
+                        Text("Reinforce")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                    }
+                    .buttonStyle(.borderedProminent)
+
+                    Button {
+                        showingBelieveConfirmation = true
+                    } label: {
+                        Label(
+                            "I believe this now",
+                            systemImage: "heart"
+                        )
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding()
+                    }
+                    .buttonStyle(.bordered)
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("This Pebble is in your Foundation.")
+                            .font(.headline)
+
+                        Text(
+                            "You made this belief your own."
+                        )
+                        .foregroundStyle(.secondary)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
             }
             .padding()
         }
@@ -62,6 +105,34 @@ struct PebbleDetailView: View {
             isPresented: $showingReinforcement
         ) {
             ReinforcementView(pebble: pebble)
+        }
+        .confirmationDialog(
+            "Move this Pebble to your Foundation?",
+            isPresented: $showingBelieveConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("I believe this now") {
+                graduatePebble()
+            }
+
+            Button("Cancel", role: .cancel) {
+            }
+        } message: {
+            Text(
+                "Choose this when the belief feels like something you genuinely know now."
+            )
+        }
+        .alert(
+            "It's yours.",
+            isPresented: $showingGraduationMessage
+        ) {
+            Button("Done") {
+                dismiss()
+            }
+        } message: {
+            Text(
+                "“\(pebble.text)” has joined your Foundation."
+            )
         }
     }
 
@@ -86,6 +157,15 @@ struct PebbleDetailView: View {
             Text(value)
                 .fontWeight(.medium)
         }
+    }
+
+    private func graduatePebble() {
+        pebble.status = .believed
+        pebble.believedAt = Date()
+
+        try? modelContext.save()
+
+        showingGraduationMessage = true
     }
 }
 
