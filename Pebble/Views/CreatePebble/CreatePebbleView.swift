@@ -10,10 +10,23 @@ struct CreatePebbleView: View {
     @State private var startingBelief: BeliefLevel = .aLittle
     @State private var step = 0
 
+    @State private var reminderEnabled = false
+
+    @State private var reminderTime =
+        Calendar.current.date(
+            bySettingHour: 9,
+            minute: 0,
+            second: 0,
+            of: Date()
+        ) ?? Date()
+
+    @State private var isCreating = false
+    @State private var showingReminderProblem = false
+    @State private var reminderProblemText = ""
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-
                 progressIndicator
 
                 Group {
@@ -24,8 +37,11 @@ struct CreatePebbleView: View {
                     case 1:
                         contextStep
 
-                    default:
+                    case 2:
                         beliefLevelStep
+
+                    default:
+                        reminderStep
                     }
                 }
 
@@ -43,6 +59,16 @@ struct CreatePebbleView: View {
                     }
                 }
             }
+            .alert(
+                "Reminder not enabled",
+                isPresented: $showingReminderProblem
+            ) {
+                Button("Done") {
+                    dismiss()
+                }
+            } message: {
+                Text(reminderProblemText)
+            }
         }
     }
 
@@ -54,8 +80,10 @@ struct CreatePebbleView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("Something you want to remember, practice, or grow into.")
-                .foregroundStyle(.secondary)
+            Text(
+                "Something you want to remember, practice, or grow into."
+            )
+            .foregroundStyle(.secondary)
 
             TextField(
                 "I am confident.",
@@ -76,11 +104,16 @@ struct CreatePebbleView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("Choose the kind of moment where you'd like this thought nearby.")
-                .foregroundStyle(.secondary)
+            Text(
+                "Choose the kind of moment where you'd like this thought nearby."
+            )
+            .foregroundStyle(.secondary)
 
             VStack(spacing: 12) {
-                ForEach(PebbleContext.allCases, id: \.self) { option in
+                ForEach(
+                    PebbleContext.allCases,
+                    id: \.self
+                ) { option in
                     Button {
                         context = option
                     } label: {
@@ -119,7 +152,10 @@ struct CreatePebbleView: View {
                 .foregroundStyle(.secondary)
 
             VStack(spacing: 12) {
-                ForEach(BeliefLevel.allCases, id: \.self) { level in
+                ForEach(
+                    BeliefLevel.allCases,
+                    id: \.self
+                ) { level in
                     Button {
                         startingBelief = level
                     } label: {
@@ -146,13 +182,60 @@ struct CreatePebbleView: View {
         }
     }
 
+    // MARK: - Step 4
+
+    private var reminderStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Want Pebble to remind you?")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+
+                Text(
+                    "Bring this thought back when you might need it."
+                )
+                .foregroundStyle(.secondary)
+            }
+
+            Toggle(
+                "Remind me daily",
+                isOn: $reminderEnabled
+            )
+            .font(.headline)
+
+            if reminderEnabled {
+                DatePicker(
+                    "Reminder time",
+                    selection: $reminderTime,
+                    displayedComponents: .hourAndMinute
+                )
+
+                Text(
+                    "Pebble will ask for notification permission when you create this reminder."
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            } else {
+                Text(
+                    "You can use Pebble without notifications."
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            }
+        }
+    }
+
     // MARK: - Progress
 
     private var progressIndicator: some View {
         HStack(spacing: 8) {
-            ForEach(0..<3, id: \.self) { index in
+            ForEach(0..<4, id: \.self) { index in
                 Capsule()
-                    .fill(index <= step ? Color.accentColor : Color.secondary.opacity(0.25))
+                    .fill(
+                        index <= step
+                        ? Color.accentColor
+                        : Color.secondary.opacity(0.25)
+                    )
                     .frame(height: 5)
             }
         }
@@ -167,42 +250,117 @@ struct CreatePebbleView: View {
                     step -= 1
                 }
                 .buttonStyle(.bordered)
+                .disabled(isCreating)
             }
 
             Spacer()
 
-            if step < 2 {
+            if step < 3 {
                 Button("Next") {
                     step += 1
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(step == 0 && trimmedText.isEmpty)
+                .disabled(
+                    isCreating ||
+                    (step == 0 && trimmedText.isEmpty)
+                )
             } else {
-                Button("Create Pebble") {
-                    createPebble()
+                Button {
+                    Task {
+                        await createPebble()
+                    }
+                } label: {
+                    if isCreating {
+                        ProgressView()
+                    } else {
+                        Text("Create Pebble")
+                    }
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(isCreating)
             }
         }
     }
 
     private var trimmedText: String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
+        text.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
     }
 
-    private func createPebble() {
+    @MainActor
+    private func createPebble() async {
+        guard !trimmedText.isEmpty else {
+            return
+        }
+
+        isCreating = true
+
+        let components = Calendar.current.dateComponents(
+            [.hour, .minute],
+            from: reminderTime
+        )
+
         let pebble = Pebble(
             text: trimmedText,
             context: context,
-            startingBelief: startingBelief
+            startingBelief: startingBelief,
+            reminderEnabled: reminderEnabled,
+            reminderHour:
+                reminderEnabled ? components.hour : nil,
+            reminderMinute:
+                reminderEnabled ? components.minute : nil
         )
 
         modelContext.insert(pebble)
-        dismiss()
+
+        try? modelContext.save()
+
+        guard reminderEnabled else {
+            isCreating = false
+            dismiss()
+            return
+        }
+
+        let granted =
+            await NotificationService
+                .requestAuthorizationIfNeeded()
+
+        guard granted else {
+            pebble.reminderEnabled = false
+            try? modelContext.save()
+
+            reminderProblemText =
+                "Your Pebble was created, but notifications aren't currently allowed. The Pebble itself is still saved."
+
+            isCreating = false
+            showingReminderProblem = true
+            return
+        }
+
+        do {
+            try await NotificationService
+                .scheduleReminder(for: pebble)
+
+            isCreating = false
+            dismiss()
+        } catch {
+            pebble.reminderEnabled = false
+            try? modelContext.save()
+
+            reminderProblemText =
+                "Your Pebble was created, but its reminder couldn't be scheduled."
+
+            isCreating = false
+            showingReminderProblem = true
+        }
     }
 }
 
 #Preview {
     CreatePebbleView()
-        .modelContainer(for: Pebble.self, inMemory: true)
+        .modelContainer(
+            for: Pebble.self,
+            inMemory: true
+        )
 }

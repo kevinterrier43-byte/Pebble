@@ -13,6 +13,10 @@ final class Pebble {
     var status: PebbleStatus
     var believedAt: Date?
 
+    var reminderEnabled: Bool = false
+    var reminderHour: Int?
+    var reminderMinute: Int?
+
     init(
         id: UUID = UUID(),
         text: String,
@@ -22,7 +26,10 @@ final class Pebble {
         currentBelief: BeliefLevel? = nil,
         reinforcementCount: Int = 0,
         status: PebbleStatus = .active,
-        believedAt: Date? = nil
+        believedAt: Date? = nil,
+        reminderEnabled: Bool = false,
+        reminderHour: Int? = nil,
+        reminderMinute: Int? = nil
     ) {
         self.id = id
         self.text = text
@@ -33,6 +40,9 @@ final class Pebble {
         self.reinforcementCount = reinforcementCount
         self.status = status
         self.believedAt = believedAt
+        self.reminderEnabled = reminderEnabled
+        self.reminderHour = reminderHour
+        self.reminderMinute = reminderMinute
     }
 }
 

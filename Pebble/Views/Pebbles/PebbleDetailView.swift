@@ -190,6 +190,10 @@ struct PebbleDetailView: View {
             pebble.believedAt = Date()
         }
 
+        NotificationService.cancelReminder(
+            for: pebble
+        )
+
         try? modelContext.save()
 
         showingGraduationMessage = true

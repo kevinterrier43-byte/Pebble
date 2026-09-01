@@ -11,6 +11,7 @@ struct ReactivatePebbleView: View {
 
     init(pebble: Pebble) {
         self.pebble = pebble
+
         _selectedBelief = State(
             initialValue: pebble.currentBelief
         )
@@ -62,7 +63,9 @@ struct ReactivatePebbleView: View {
                 Spacer()
 
                 Button {
-                    reactivatePebble()
+                    Task {
+                        await reactivatePebble()
+                    }
                 } label: {
                     Text("Bring Pebble Back")
                         .font(.headline)
@@ -84,11 +87,26 @@ struct ReactivatePebbleView: View {
         }
     }
 
-    private func reactivatePebble() {
+    @MainActor
+    private func reactivatePebble() async {
         pebble.currentBelief = selectedBelief
         pebble.status = .active
 
         try? modelContext.save()
+
+        if pebble.reminderEnabled {
+            let granted =
+                await NotificationService
+                    .requestAuthorizationIfNeeded()
+
+            if granted {
+                try? await NotificationService
+                    .scheduleReminder(for: pebble)
+            } else {
+                pebble.reminderEnabled = false
+                try? modelContext.save()
+            }
+        }
 
         dismiss()
     }
