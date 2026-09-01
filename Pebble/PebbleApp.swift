@@ -1,11 +1,5 @@
-//
-//  PebbleApp.swift
-//  Pebble
-//
-//  Created by Kevin Terrier on 8/31/26.
-//
-
 import SwiftUI
+import SwiftData
 
 @main
 struct PebbleApp: App {
@@ -13,5 +7,6 @@ struct PebbleApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: Pebble.self)
     }
 }

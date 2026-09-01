@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
     var body: some View {
@@ -39,6 +40,8 @@ struct TodayView: View {
 }
 
 struct PebblesView: View {
+    @Query private var pebbles: [Pebble]
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
@@ -46,7 +49,7 @@ struct PebblesView: View {
                     .font(.title)
                     .fontWeight(.semibold)
 
-                Text("The beliefs you're growing will live here.")
+                Text("\(pebbles.count) active Pebbles")
                     .foregroundStyle(.secondary)
             }
             .padding()

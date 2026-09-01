@@ -1,7 +1,9 @@
 import Foundation
+import SwiftData
 
-struct Pebble: Identifiable {
-    let id: UUID
+@Model
+final class Pebble {
+    var id: UUID
     var text: String
     var context: PebbleContext
     var createdAt: Date
@@ -34,7 +36,7 @@ struct Pebble: Identifiable {
     }
 }
 
-enum PebbleContext: String, CaseIterable {
+enum PebbleContext: String, Codable, CaseIterable {
     case social = "Social"
     case work = "Work"
     case study = "Study"
@@ -43,14 +45,14 @@ enum PebbleContext: String, CaseIterable {
     case anytime = "Anytime"
 }
 
-enum BeliefLevel: String, CaseIterable {
+enum BeliefLevel: String, Codable, CaseIterable {
     case notYet = "Not yet"
     case aLittle = "A little"
     case gettingThere = "Getting there"
     case mostlyTrue = "Mostly true"
 }
 
-enum PebbleStatus: String {
+enum PebbleStatus: String, Codable {
     case active = "Active"
     case believed = "Believed"
 }
