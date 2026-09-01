@@ -61,6 +61,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		2D47DBCA3046900A00E5098D /* Exceptions for "Pebble" folder in "PebbleWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Shared/WidgetShared.swift,
+			);
+			target = 2D72126C3046862A00E54C0B /* PebbleWidgetExtension */;
+		};
 		2D72127E3046862C00E54C0B /* Exceptions for "PebbleWidget" folder in "PebbleWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -73,6 +80,9 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		2D7212213046414F00E54C0B /* Pebble */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				2D47DBCA3046900A00E5098D /* Exceptions for "Pebble" folder in "PebbleWidgetExtension" target */,
+			);
 			path = Pebble;
 			sourceTree = "<group>";
 		};
