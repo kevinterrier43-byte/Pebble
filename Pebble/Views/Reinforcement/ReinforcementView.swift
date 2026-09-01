@@ -8,64 +8,29 @@ struct ReinforcementView: View {
 
     @State private var repetitionCount = 0
     @State private var isSquished = false
+    @State private var isReflecting = false
+    @State private var selectedBelief: BeliefLevel
+
+    init(pebble: Pebble) {
+        self.pebble = pebble
+        _selectedBelief = State(
+            initialValue: pebble.currentBelief
+        )
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 28) {
-                Spacer()
-
-                VStack(spacing: 12) {
-                    Text(pebble.text)
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                        .multilineTextAlignment(.center)
-
-                    Text("Say it. Let yourself sit with it.")
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+            Group {
+                if isReflecting {
+                    reflectionView
+                } else {
+                    reinforcementView
                 }
-
-                Spacer()
-
-                Button {
-                    registerRepetition()
-                } label: {
-                    pebbleGraphic
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Reinforce Pebble")
-                .accessibilityHint(
-                    "Tap after repeating your belief"
-                )
-
-                VStack(spacing: 8) {
-                    if repetitionCount == 0 {
-                        Text("Tap the Pebble after you've repeated it.")
-                    } else {
-                        Text(repetitionText)
-                    }
-
-                    Text("There is no required number.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .multilineTextAlignment(.center)
-
-                Spacer()
-
-                Button {
-                    completeSession()
-                } label: {
-                    Text("I'm done")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(repetitionCount == 0)
             }
             .padding()
-            .navigationTitle("Reinforce")
+            .navigationTitle(
+                isReflecting ? "Reflect" : "Reinforce"
+            )
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -80,6 +45,125 @@ struct ReinforcementView: View {
             trigger: repetitionCount
         )
     }
+
+    // MARK: - Reinforcement
+
+    private var reinforcementView: some View {
+        VStack(spacing: 28) {
+            Spacer()
+
+            VStack(spacing: 12) {
+                Text(pebble.text)
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                    .multilineTextAlignment(.center)
+
+                Text("Say it. Let yourself sit with it.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Spacer()
+
+            Button {
+                registerRepetition()
+            } label: {
+                pebbleGraphic
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Reinforce Pebble")
+            .accessibilityHint(
+                "Tap after repeating your belief"
+            )
+
+            VStack(spacing: 8) {
+                if repetitionCount == 0 {
+                    Text(
+                        "Tap the Pebble after you've repeated it."
+                    )
+                } else {
+                    Text(repetitionText)
+                }
+
+                Text("There is no required number.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.center)
+
+            Spacer()
+
+            Button {
+                withAnimation {
+                    isReflecting = true
+                }
+            } label: {
+                Text("I'm done")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(repetitionCount == 0)
+        }
+    }
+
+    // MARK: - Reflection
+
+    private var reflectionView: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Spacer()
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("How does it feel today?")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+
+                Text("There's no right answer.")
+                    .foregroundStyle(.secondary)
+            }
+
+            VStack(spacing: 12) {
+                ForEach(BeliefLevel.allCases, id: \.self) { level in
+                    Button {
+                        selectedBelief = level
+                    } label: {
+                        HStack {
+                            Text(level.rawValue)
+
+                            Spacer()
+
+                            Image(
+                                systemName:
+                                    selectedBelief == level
+                                    ? "checkmark.circle.fill"
+                                    : "circle"
+                            )
+                        }
+                        .font(.headline)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            Spacer()
+
+            Button {
+                completeSession()
+            } label: {
+                Text("Save Reflection")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+            }
+            .buttonStyle(.borderedProminent)
+        }
+    }
+
+    // MARK: - Pebble Graphic
 
     private var pebbleGraphic: some View {
         ZStack {
@@ -111,6 +195,8 @@ struct ReinforcementView: View {
             y: isSquished ? 0.88 : 1
         )
     }
+
+    // MARK: - Helpers
 
     private var repetitionText: String {
         if repetitionCount == 1 {
@@ -148,6 +234,7 @@ struct ReinforcementView: View {
 
     private func completeSession() {
         pebble.reinforcementCount += 1
+        pebble.currentBelief = selectedBelief
         dismiss()
     }
 }
