@@ -10,6 +10,7 @@ struct PebbleDetailView: View {
     @State private var showingReinforcement = false
     @State private var showingBelieveConfirmation = false
     @State private var showingGraduationMessage = false
+    @State private var showingReactivation = false
 
     var body: some View {
         ScrollView {
@@ -86,14 +87,27 @@ struct PebbleDetailView: View {
                     }
                     .buttonStyle(.bordered)
                 } else {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("This Pebble is in your Foundation.")
-                            .font(.headline)
+                    VStack(alignment: .leading, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("This Pebble is in your Foundation.")
+                                .font(.headline)
 
-                        Text(
-                            "You made this belief your own."
-                        )
-                        .foregroundStyle(.secondary)
+                            Text("You made this belief your own.")
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Button {
+                            showingReactivation = true
+                        } label: {
+                            Label(
+                                "I need this Pebble again",
+                                systemImage: "arrow.uturn.backward"
+                            )
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                        }
+                        .buttonStyle(.bordered)
                     }
                 }
             }
@@ -134,6 +148,16 @@ struct PebbleDetailView: View {
                 "“\(pebble.text)” has joined your Foundation."
             )
         }
+        .sheet(
+            isPresented: $showingReactivation,
+            onDismiss: {
+                if pebble.status == .active {
+                    dismiss()
+                }
+            }
+        ) {
+            ReactivatePebbleView(pebble: pebble)
+        }
     }
 
     private var reinforcementText: String {
@@ -161,7 +185,10 @@ struct PebbleDetailView: View {
 
     private func graduatePebble() {
         pebble.status = .believed
-        pebble.believedAt = Date()
+
+        if pebble.believedAt == nil {
+            pebble.believedAt = Date()
+        }
 
         try? modelContext.save()
 
