@@ -40,20 +40,65 @@ struct TodayView: View {
 }
 
 struct PebblesView: View {
-    @Query private var pebbles: [Pebble]
+    @Query(sort: \Pebble.createdAt, order: .reverse)
+    private var pebbles: [Pebble]
+
+    @State private var showingCreatePebble = false
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Text("Your Pebbles")
-                    .font(.title)
-                    .fontWeight(.semibold)
+            Group {
+                if pebbles.isEmpty {
+                    VStack(spacing: 16) {
+                        Text("Your Pebbles")
+                            .font(.title)
+                            .fontWeight(.semibold)
 
-                Text("\(pebbles.count) active Pebbles")
-                    .foregroundStyle(.secondary)
+                        Text("The beliefs you're growing will live here.")
+                            .foregroundStyle(.secondary)
+
+                        Button {
+                            showingCreatePebble = true
+                        } label: {
+                            Label("Create your first Pebble", systemImage: "plus")
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    .padding()
+                } else {
+                    List(pebbles) { pebble in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(pebble.text)
+                                .font(.headline)
+
+                            HStack {
+                                Text(pebble.context.rawValue)
+
+                                Text("•")
+
+                                Text(pebble.currentBelief.rawValue)
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
             }
-            .padding()
             .navigationTitle("Pebbles")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingCreatePebble = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Create Pebble")
+                }
+            }
+            .sheet(isPresented: $showingCreatePebble) {
+                CreatePebbleView()
+            }
         }
     }
 }
@@ -77,4 +122,5 @@ struct FoundationView: View {
 
 #Preview {
     ContentView()
+        .modelContainer(for: Pebble.self, inMemory: true)
 }
