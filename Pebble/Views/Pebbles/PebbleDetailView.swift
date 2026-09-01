@@ -1,7 +1,10 @@
 import SwiftUI
+import SwiftData
 
 struct PebbleDetailView: View {
     let pebble: Pebble
+
+    @State private var showingReinforcement = false
 
     var body: some View {
         ScrollView {
@@ -42,7 +45,7 @@ struct PebbleDetailView: View {
                 Spacer(minLength: 20)
 
                 Button {
-                    // Reinforcement mode comes next.
+                    showingReinforcement = true
                 } label: {
                     Text("Reinforce")
                         .font(.headline)
@@ -55,6 +58,11 @@ struct PebbleDetailView: View {
         }
         .navigationTitle("Pebble")
         .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(
+            isPresented: $showingReinforcement
+        ) {
+            ReinforcementView(pebble: pebble)
+        }
     }
 
     private var reinforcementText: String {
@@ -91,4 +99,8 @@ struct PebbleDetailView: View {
             )
         )
     }
+    .modelContainer(
+        for: Pebble.self,
+        inMemory: true
+    )
 }

@@ -1,0 +1,167 @@
+import SwiftUI
+import SwiftData
+
+struct ReinforcementView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let pebble: Pebble
+
+    @State private var repetitionCount = 0
+    @State private var isSquished = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 28) {
+                Spacer()
+
+                VStack(spacing: 12) {
+                    Text(pebble.text)
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .multilineTextAlignment(.center)
+
+                    Text("Say it. Let yourself sit with it.")
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+
+                Spacer()
+
+                Button {
+                    registerRepetition()
+                } label: {
+                    pebbleGraphic
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Reinforce Pebble")
+                .accessibilityHint(
+                    "Tap after repeating your belief"
+                )
+
+                VStack(spacing: 8) {
+                    if repetitionCount == 0 {
+                        Text("Tap the Pebble after you've repeated it.")
+                    } else {
+                        Text(repetitionText)
+                    }
+
+                    Text("There is no required number.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.center)
+
+                Spacer()
+
+                Button {
+                    completeSession()
+                } label: {
+                    Text("I'm done")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(repetitionCount == 0)
+            }
+            .padding()
+            .navigationTitle("Reinforce")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") {
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .sensoryFeedback(
+            .impact(weight: .light, intensity: 0.7),
+            trigger: repetitionCount
+        )
+    }
+
+    private var pebbleGraphic: some View {
+        ZStack {
+            RoundedRectangle(
+                cornerRadius: 70,
+                style: .continuous
+            )
+            .fill(Color.secondary.opacity(0.15))
+            .frame(width: 210, height: 160)
+
+            VStack(spacing: 14) {
+                HStack(spacing: 34) {
+                    Circle()
+                        .frame(width: 8, height: 8)
+
+                    Circle()
+                        .frame(width: 8, height: 8)
+                }
+
+                Capsule()
+                    .frame(width: 30, height: 3)
+            }
+            .foregroundStyle(
+                Color.primary.opacity(0.55)
+            )
+        }
+        .scaleEffect(
+            x: isSquished ? 1.08 : 1,
+            y: isSquished ? 0.88 : 1
+        )
+    }
+
+    private var repetitionText: String {
+        if repetitionCount == 1 {
+            return "Repeated once this session"
+        }
+
+        return "Repeated \(repetitionCount) times this session"
+    }
+
+    private func registerRepetition() {
+        repetitionCount += 1
+
+        withAnimation(
+            .spring(
+                response: 0.18,
+                dampingFraction: 0.55
+            )
+        ) {
+            isSquished = true
+        }
+
+        DispatchQueue.main.asyncAfter(
+            deadline: .now() + 0.12
+        ) {
+            withAnimation(
+                .spring(
+                    response: 0.22,
+                    dampingFraction: 0.65
+                )
+            ) {
+                isSquished = false
+            }
+        }
+    }
+
+    private func completeSession() {
+        pebble.reinforcementCount += 1
+        dismiss()
+    }
+}
+
+#Preview {
+    ReinforcementView(
+        pebble: Pebble(
+            text: "I am confident.",
+            context: .social,
+            startingBelief: .aLittle
+        )
+    )
+    .modelContainer(
+        for: Pebble.self,
+        inMemory: true
+    )
+}
