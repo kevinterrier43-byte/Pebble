@@ -64,3 +64,21 @@ Before moving anything from this file into the active product spec, ask:
 "Does this need to exist for the six essential Pebble screens and the Create → Context → Reinforce → Reflect → Believe loop to work?"
 
 If the answer is no, it stays here.
+
+---
+
+## Foundation Check-ins
+
+Future versions may periodically help users revisit beliefs in their Foundation.
+
+Possible experience:
+
+- Review an internalized Pebble
+- Ask whether it still feels true
+- "Still mine" keeps it in the Foundation
+- "I need this Pebble again" returns it to active reinforcement
+- Preserve prior graduation and reactivation history
+- Record when the belief was last reviewed
+- Avoid framing reactivation as failure or lost progress
+
+The Foundation represents beliefs currently internalized, not beliefs permanently locked forever.

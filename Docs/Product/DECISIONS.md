@@ -138,3 +138,24 @@ The emotional goal is internalization and self-reflection rather than maximizing
 
 Status:
 Accepted
+
+---
+
+## Decision 010 — Believed Pebbles Are Not Permanently Locked
+
+Date: August 31, 2026
+
+Decision:
+A Pebble reaching the Foundation means the belief is currently internalized. It does not mean the belief can never weaken or need reinforcement again.
+
+Reason:
+Beliefs can change as circumstances, relationships, confidence, and life experiences change. Pebble should allow a previously internalized belief to become active again without treating that as failure.
+
+Implication:
+The app should preserve a Pebble's history rather than treating graduation as a permanent endpoint.
+
+Future:
+Foundation Check-ins can periodically invite users to review previously internalized Pebbles and decide whether they still believe them or want to reinforce them again.
+
+Status:
+Accepted
