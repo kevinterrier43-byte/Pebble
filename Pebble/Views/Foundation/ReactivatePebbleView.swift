@@ -93,6 +93,10 @@ struct ReactivatePebbleView: View {
         pebble.status = .active
 
         try? modelContext.save()
+        
+        WidgetDataService.refresh(
+            modelContext: modelContext
+        )
 
         if pebble.reminderEnabled {
             let granted =

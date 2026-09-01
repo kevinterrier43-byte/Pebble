@@ -316,6 +316,12 @@ struct CreatePebbleView: View {
 
         try? modelContext.save()
 
+        WidgetDataService.refresh(
+            modelContext: modelContext
+        )
+
+        try? modelContext.save()
+
         guard reminderEnabled else {
             isCreating = false
             dismiss()

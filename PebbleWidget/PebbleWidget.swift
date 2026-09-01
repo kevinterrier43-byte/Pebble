@@ -1,84 +1,175 @@
-//
-//  PebbleWidget.swift
-//  PebbleWidget
-//
-//  Created by Kevin Terrier on 8/31/26.
-//
-
 import WidgetKit
 import SwiftUI
 
-struct Provider: TimelineProvider {
-    func placeholder(in context: Context) -> SimpleEntry {
-        SimpleEntry(date: Date(), emoji: "😀")
+struct PebbleWidgetEntry: TimelineEntry {
+    let date: Date
+    let snapshot: PebbleWidgetSnapshot?
+}
+
+struct PebbleWidgetProvider: TimelineProvider {
+    func placeholder(
+        in context: Context
+    ) -> PebbleWidgetEntry {
+        PebbleWidgetEntry(
+            date: Date(),
+            snapshot: PebbleWidgetSnapshot(
+                text: "I am confident.",
+                context: "Social",
+                belief: "Getting there",
+                updatedAt: Date()
+            )
+        )
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> ()) {
-        let entry = SimpleEntry(date: Date(), emoji: "😀")
-        completion(entry)
+    func getSnapshot(
+        in context: Context,
+        completion: @escaping (PebbleWidgetEntry) -> Void
+    ) {
+        completion(
+            PebbleWidgetEntry(
+                date: Date(),
+                snapshot: loadSnapshot()
+            )
+        )
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> ()) {
-        var entries: [SimpleEntry] = []
+    func getTimeline(
+        in context: Context,
+        completion: @escaping (
+            Timeline<PebbleWidgetEntry>
+        ) -> Void
+    ) {
+        let entry = PebbleWidgetEntry(
+            date: Date(),
+            snapshot: loadSnapshot()
+        )
 
-        // Generate a timeline consisting of five entries an hour apart, starting from the current date.
-        let currentDate = Date()
-        for hourOffset in 0 ..< 5 {
-            let entryDate = Calendar.current.date(byAdding: .hour, value: hourOffset, to: currentDate)!
-            let entry = SimpleEntry(date: entryDate, emoji: "😀")
-            entries.append(entry)
-        }
+        let timeline = Timeline(
+            entries: [entry],
+            policy: .never
+        )
 
-        let timeline = Timeline(entries: entries, policy: .atEnd)
         completion(timeline)
     }
 
-//    func relevances() async -> WidgetRelevances<Void> {
-//        // Generate a list containing the contexts this widget is relevant in.
-//    }
+    private func loadSnapshot() -> PebbleWidgetSnapshot? {
+        guard
+            let defaults = UserDefaults(
+                suiteName: WidgetShared.appGroup
+            ),
+            let data = defaults.data(
+                forKey: WidgetShared.snapshotKey
+            ),
+            let snapshot = try? JSONDecoder().decode(
+                PebbleWidgetSnapshot.self,
+                from: data
+            )
+        else {
+            return nil
+        }
+
+        return snapshot
+    }
 }
 
-struct SimpleEntry: TimelineEntry {
-    let date: Date
-    let emoji: String
-}
-
-struct PebbleWidgetEntryView : View {
-    var entry: Provider.Entry
+struct PebbleWidgetEntryView: View {
+    let entry: PebbleWidgetEntry
 
     var body: some View {
-        VStack {
-            Text("Time:")
-            Text(entry.date, style: .time)
+        if let snapshot = entry.snapshot {
+            VStack(
+                alignment: .leading,
+                spacing: 8
+            ) {
+                Text("pebble")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
-            Text("Emoji:")
-            Text(entry.emoji)
+                Spacer(minLength: 0)
+
+                Text(snapshot.text)
+                    .font(.headline)
+                    .lineLimit(3)
+
+                Spacer(minLength: 0)
+
+                Text(
+                    "\(snapshot.context) · \(snapshot.belief)"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            }
+            .padding()
+            .containerBackground(
+                .fill.tertiary,
+                for: .widget
+            )
+        } else {
+            VStack(
+                alignment: .leading,
+                spacing: 8
+            ) {
+                Text("pebble")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Spacer(minLength: 0)
+
+                Text("No active Pebbles")
+                    .font(.headline)
+
+                Text(
+                    "Create a Pebble to see it here."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+                Spacer(minLength: 0)
+            }
+            .padding()
+            .containerBackground(
+                .fill.tertiary,
+                for: .widget
+            )
         }
     }
 }
 
 struct PebbleWidget: Widget {
-    let kind: String = "PebbleWidget"
+    let kind: String = WidgetShared.widgetKind
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
-            if #available(iOS 17.0, *) {
-                PebbleWidgetEntryView(entry: entry)
-                    .containerBackground(.fill.tertiary, for: .widget)
-            } else {
-                PebbleWidgetEntryView(entry: entry)
-                    .padding()
-                    .background()
-            }
+        StaticConfiguration(
+            kind: kind,
+            provider: PebbleWidgetProvider()
+        ) { entry in
+            PebbleWidgetEntryView(
+                entry: entry
+            )
         }
-        .configurationDisplayName("My Widget")
-        .description("This is an example widget.")
+        .configurationDisplayName("Pebble")
+        .description(
+            "Keep an active Pebble nearby."
+        )
+        .supportedFamilies([
+            .systemSmall
+        ])
     }
 }
 
-#Preview(as: .systemSmall) {
+#Preview(
+    as: .systemSmall
+) {
     PebbleWidget()
 } timeline: {
-    SimpleEntry(date: .now, emoji: "😀")
-    SimpleEntry(date: .now, emoji: "🤩")
+    PebbleWidgetEntry(
+        date: Date(),
+        snapshot: PebbleWidgetSnapshot(
+            text: "I am confident.",
+            context: "Social",
+            belief: "Getting there",
+            updatedAt: Date()
+        )
+    )
 }

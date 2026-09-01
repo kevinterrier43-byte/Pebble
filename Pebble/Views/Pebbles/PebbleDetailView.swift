@@ -250,6 +250,10 @@ struct PebbleDetailView: View {
 
         try? modelContext.save()
 
+        WidgetDataService.refresh(
+            modelContext: modelContext
+        )
+
         showingGraduationMessage = true
     }
 }

@@ -2,6 +2,9 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
         TabView {
             TodayView()
@@ -18,6 +21,18 @@ struct ContentView: View {
                 .tabItem {
                     Label("I Believe", systemImage: "sparkles")
                 }
+        }
+        .task {
+            WidgetDataService.refresh(
+                modelContext: modelContext
+            )
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                WidgetDataService.refresh(
+                    modelContext: modelContext
+                )
+            }
         }
     }
 }
@@ -45,7 +60,6 @@ struct TodayView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-
                     Text("What do you need right now?")
                         .font(.largeTitle)
                         .fontWeight(.bold)
@@ -157,9 +171,7 @@ struct TodayView: View {
 
             HStack {
                 Text(pebble.context.rawValue)
-
                 Text("•")
-
                 Text(pebble.currentBelief.rawValue)
             }
             .font(.subheadline)
@@ -302,12 +314,8 @@ struct PebblesView: View {
 
                                 HStack {
                                     Text(pebble.context.rawValue)
-
                                     Text("•")
-
-                                    Text(
-                                        pebble.currentBelief.rawValue
-                                    )
+                                    Text(pebble.currentBelief.rawValue)
                                 }
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -402,5 +410,8 @@ struct FoundationView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: Pebble.self, inMemory: true)
+        .modelContainer(
+            for: Pebble.self,
+            inMemory: true
+        )
 }

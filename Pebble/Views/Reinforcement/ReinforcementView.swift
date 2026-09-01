@@ -3,6 +3,7 @@ import SwiftData
 
 struct ReinforcementView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
 
     let pebble: Pebble
 
@@ -235,6 +236,13 @@ struct ReinforcementView: View {
     private func completeSession() {
         pebble.reinforcementCount += 1
         pebble.currentBelief = selectedBelief
+
+        try? modelContext.save()
+
+        WidgetDataService.refresh(
+            modelContext: modelContext
+        )
+
         dismiss()
     }
 }
