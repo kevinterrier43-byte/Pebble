@@ -11,11 +11,11 @@ struct PebbleDetailView: View {
     @State private var showingBelieveConfirmation = false
     @State private var showingGraduationMessage = false
     @State private var showingReactivation = false
+    @State private var showingEditReminder = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-
                 VStack(alignment: .leading, spacing: 12) {
                     Text(pebble.text)
                         .font(.largeTitle)
@@ -47,6 +47,13 @@ struct PebbleDetailView: View {
                         value: reinforcementText
                     )
 
+                    if pebble.status == .active {
+                        detailRow(
+                            title: "Reminder",
+                            value: reminderText
+                        )
+                    }
+
                     if
                         pebble.status == .believed,
                         let believedAt = pebble.believedAt
@@ -73,6 +80,21 @@ struct PebbleDetailView: View {
                             .padding()
                     }
                     .buttonStyle(.borderedProminent)
+
+                    Button {
+                        showingEditReminder = true
+                    } label: {
+                        Label(
+                            pebble.reminderEnabled
+                                ? "Edit Reminder"
+                                : "Add Reminder",
+                            systemImage: "bell"
+                        )
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                    }
+                    .buttonStyle(.bordered)
 
                     Button {
                         showingBelieveConfirmation = true
@@ -115,11 +137,13 @@ struct PebbleDetailView: View {
         }
         .navigationTitle("Pebble")
         .navigationBarTitleDisplayMode(.inline)
+
         .fullScreenCover(
             isPresented: $showingReinforcement
         ) {
             ReinforcementView(pebble: pebble)
         }
+
         .confirmationDialog(
             "Move this Pebble to your Foundation?",
             isPresented: $showingBelieveConfirmation,
@@ -136,6 +160,7 @@ struct PebbleDetailView: View {
                 "Choose this when the belief feels like something you genuinely know now."
             )
         }
+
         .alert(
             "It's yours.",
             isPresented: $showingGraduationMessage
@@ -148,6 +173,13 @@ struct PebbleDetailView: View {
                 "“\(pebble.text)” has joined your Foundation."
             )
         }
+
+        .sheet(
+            isPresented: $showingEditReminder
+        ) {
+            EditReminderView(pebble: pebble)
+        }
+
         .sheet(
             isPresented: $showingReactivation,
             onDismiss: {
@@ -158,6 +190,28 @@ struct PebbleDetailView: View {
         ) {
             ReactivatePebbleView(pebble: pebble)
         }
+    }
+
+    private var reminderText: String {
+        guard
+            pebble.reminderEnabled,
+            let hour = pebble.reminderHour,
+            let minute = pebble.reminderMinute
+        else {
+            return "Off"
+        }
+
+        let date = Calendar.current.date(
+            bySettingHour: hour,
+            minute: minute,
+            second: 0,
+            of: Date()
+        )
+
+        return date?.formatted(
+            date: .omitted,
+            time: .shortened
+        ) ?? "On"
     }
 
     private var reinforcementText: String {

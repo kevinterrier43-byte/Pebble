@@ -41,3 +41,15 @@ V1 does not include:
 - Focus Mode integration
 - Predictive reminders
 - Multiple reminders per Pebble
+
+## Editing Reminders
+
+Active Pebbles allow users to:
+
+- Add a reminder
+- Change the reminder time
+- Disable the reminder
+
+When a reminder changes, Pebble cancels the existing notification request before scheduling the replacement.
+
+This prevents duplicate reminder schedules for the same Pebble.

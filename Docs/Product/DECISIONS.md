@@ -159,3 +159,25 @@ Foundation Check-ins can periodically invite users to review previously internal
 
 Status:
 Accepted
+
+---
+
+## Decision 011 — Active Pebble Reminders Are Editable
+
+Date: August 31, 2026
+
+Decision:
+Users can add, edit, or disable a daily reminder from an active Pebble's detail screen.
+
+Reason:
+A reminder time that was useful when a Pebble was created may no longer fit the user's routine. Reminder configuration should remain under the user's control.
+
+Behavior:
+Changing a reminder cancels the previous scheduled notification before creating the replacement.
+
+Turning reminders off cancels the scheduled notification.
+
+Foundation Pebbles do not actively send reminders.
+
+Status:
+Accepted
