@@ -1,0 +1,56 @@
+import Foundation
+
+struct Pebble: Identifiable {
+    let id: UUID
+    var text: String
+    var context: PebbleContext
+    var createdAt: Date
+    var startingBelief: BeliefLevel
+    var currentBelief: BeliefLevel
+    var reinforcementCount: Int
+    var status: PebbleStatus
+    var believedAt: Date?
+
+    init(
+        id: UUID = UUID(),
+        text: String,
+        context: PebbleContext,
+        createdAt: Date = Date(),
+        startingBelief: BeliefLevel,
+        currentBelief: BeliefLevel? = nil,
+        reinforcementCount: Int = 0,
+        status: PebbleStatus = .active,
+        believedAt: Date? = nil
+    ) {
+        self.id = id
+        self.text = text
+        self.context = context
+        self.createdAt = createdAt
+        self.startingBelief = startingBelief
+        self.currentBelief = currentBelief ?? startingBelief
+        self.reinforcementCount = reinforcementCount
+        self.status = status
+        self.believedAt = believedAt
+    }
+}
+
+enum PebbleContext: String, CaseIterable {
+    case social = "Social"
+    case work = "Work"
+    case study = "Study"
+    case workout = "Workout"
+    case dating = "Dating"
+    case anytime = "Anytime"
+}
+
+enum BeliefLevel: String, CaseIterable {
+    case notYet = "Not yet"
+    case aLittle = "A little"
+    case gettingThere = "Getting there"
+    case mostlyTrue = "Mostly true"
+}
+
+enum PebbleStatus: String {
+    case active = "Active"
+    case believed = "Believed"
+}
